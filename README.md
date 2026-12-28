@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 - 不卸载 WPS、不删它的安装目录、不删系统服务（像 `wpscloudsvr` 这种只列出来给你看状态，清后台自启已经够它消停了）。
 
 **Windows 8 / 8.1 用户看这里：**
-- 系统自带的 PowerShell 3.0 / 4.0 就能跑（不用升级 PowerShell），下面第 0 条粘贴到 PowerShell 的命令在 Win8/8.1 上同样能用。所有 `.ps1` / `.psm1` 都已去掉 PS 5 才有的语法（比如 `[IntPtr]::new()`），计划任务有 `Get-ScheduledTask` + `Schedule.Service` COM + `schtasks.exe` 三重兜底。
+- 系统自带的 PowerShell 3.0 / 4.0 就能跑（不用升级 PowerShell），下面方式 1 粘贴到 PowerShell 的命令在 Win8/8.1 上同样能用。所有 `.ps1` / `.psm1` 都已去掉 PS 5 才有的语法（比如 `[IntPtr]::new()`），计划任务有 `Get-ScheduledTask` + `Schedule.Service` COM + `schtasks.exe` 三重兜底。
 - **能自动清的**：只读体检、清预览窗格挂钩、删侧边栏 WPS 云盘并写屏蔽名单、禁用 Run 自启和 WPS 计划任务——这几块注册表和任务机制 Win8 跟 Win10 是一样的。
 - **不自动乱点的**：Office 默认打开方式。Win8/8.1 的“电脑设置”跟 Win10/11 完全不是一套界面，手头又没真机测试自动点击，所以脚本检测到是 Win8/8.1（Build < 10240）时会自动跳过 UIA 点按钮，只列出坏掉的后缀并给你手动恢复指引。手动恢复也就两分钟：
   1. 在 PowerShell 里运行 `control /name Microsoft.DefaultPrograms` 打开系统自带的“默认程序”；
@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 用自带的 PowerShell 3.0/4.0 跑（Office 关联部分见上面的 Win8 说明）。不用装任何模块或第三方库。
 
-### 方式 0：直接在 PowerShell 里粘贴一条命令（最省事，不用下载 zip 也不用点鼠标）
+### 方式 1：直接在 PowerShell 里粘贴一行（最省事，不用下载 zip 也不用点鼠标）
 
 只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 窗口里按回车**：
 
@@ -68,12 +68,12 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 ```
 
 它做了什么（放心粘贴）：
-- 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码。
+- 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码（这个目录由脚本自己管理更新，别往里面塞自己的文件或改动，更新时会被重置成远端 `main`）。
 - 结果**直接打印在你当前这个 PowerShell 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的 PowerShell 窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
 - 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
 - 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
 
-### 方式 A：下载双击就行（不用敲命令）
+### 方式 2：下载双击就行（不用敲命令）
 
 去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
 
@@ -84,11 +84,11 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
   - 提一嘴：这是没花钱买代码签名证书的 `.exe`，Windows SmartScreen 可能会提示“未知发布者”。介意的话**直接用 zip 里的 `.bat`**——纯文本右键就能看源码，零拦截。想自己编 `.exe` 也可以拿仓库里的 `build-launcher.ps1` 一键编出来（系统自带 `csc.exe`）。
   - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读体检）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
 
-### 方式 B：用 PowerShell 命令跑（适合老手）
+### 方式 3：用 PowerShell 命令跑
 
 在仓库根目录打开 PowerShell：
 
-### 1. 先看看有没有中招（纯只读，不用管理员）
+#### 1. 先看看有没有中招（纯只读，不用管理员）
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1
@@ -106,7 +106,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1 -Json
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1 -AllExtensions
 ```
 
-### 2. 清理
+#### 2. 清理
 
 只想预览一下它会干啥、绝不改东西，加 `-DryRun`：
 
@@ -132,9 +132,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Repair-WpsHijack.ps1 -Elev
 - `-SkipOfficeAssoc`：别动默认应用，只清预览、侧边栏和自启。
 - `-AllExtensions`：预览挂钩扫全部已注册后缀。
 
-### 修 Office 关联重定向时，手请勿碰鼠标键盘
+### Windows 10 / 11 修 Office 关联时，手请勿碰鼠标键盘
 
-Windows 8 以后微软给默认应用加了 `UserChoice` 哈希保护，直接改注册表会被系统当成篡改并弹“默认应用已重置”，所以脚本只能模拟人去“设置”里点按钮（UI Automation）。
+Windows 8 起微软给默认应用加了 `UserChoice` 哈希保护，直接改注册表会被系统当成篡改并弹“默认应用已重置”，所以在 Windows 10 / 11 上脚本会模拟人去“设置”里点按钮（UI Automation）。
 
 几点实在的提醒：
 - 只修**坏了的**后缀（当前不指向 `WINWORD.EXE` / `EXCEL.EXE` / `POWERPNT.EXE` 的）。如果全都正常，它连“设置”窗口都不会打开。实测本机全绿时直接跑 `Repair` 也就两秒。
@@ -168,5 +168,6 @@ A small, zero-dependency PowerShell tool to stop WPS Office from taking over you
 
 - Run `Check-WpsHijack.ps1` for a 100% read-only audit (no admin needed).
 - Run `Repair-WpsHijack.ps1` to remove WPS preview-handler hooks (`pdfwspv.dll` etc.), remove and block the "WPS Cloud" Explorer sidebar entry, disable WPS scheduled tasks and Run startup entries, and repair hijacked Word/Excel/PowerPoint associations through Windows Settings UI Automation (only broken ones are touched; `UserChoice` hashes make direct registry edits pointless). Registry keys are exported to `.reg` backups before anything is deleted. WPS-only formats (`.wps`, `.et`, etc.) are left alone.
+- Prefer double-clicking or one-liners? Grab the `.bat` wrappers from the release zip or the standalone `WpsUnhijack.exe` menu launcher in [Releases](https://github.com/zrQ3/wps-unhijack/releases), or paste the PowerShell one-liner above. Windows 8/8.1 (built-in PowerShell 3.0+) is supported for cleanup; Office UIA auto-repair is Windows 10/11 only.
 
 License: **MIT + NO CLAUDE License (MITNC-1.0)** (`LicenseRef-MITNC-1.0`), verbatim from [`the-shop/mitnc`](https://github.com/the-shop/mitnc) with only the copyright line changed. Broad MIT-style permissions for everyone except Anthropic (its affiliates, personnel, crawlers, and training/eval pipelines). Independent developers using their own tools are not restricted (§2(c)). It is source-available, not OSI-approved open source, which is why GitHub lists the license as `Other`.
