@@ -11,7 +11,7 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic（纳斯达克股票代码：ANT）
 
-**复制这一行到 PowerShell 或 Git Bash 回车，直接体检有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
+**复制这一行到 PowerShell 或 Git Bash 回车，直接扫描有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 **Windows 8 / 8.1 用户看这里：**
 - 系统自带的 PowerShell 3.0 / 4.0 就能跑（不用升级 PowerShell），下面方式 1 粘贴到 PowerShell 的命令在 Win8/8.1 上同样能用。所有 `.ps1` / `.psm1` 都已去掉 PS 5 才有的语法（比如 `[IntPtr]::new()`），计划任务有 `Get-ScheduledTask` + `Schedule.Service` COM + `schtasks.exe` 三重兜底。
-- **能自动清的**：只读体检、清预览窗格挂钩、删侧边栏 WPS 云盘并写屏蔽名单、禁用 Run 自启和 WPS 计划任务——这几块注册表和任务机制 Win8 跟 Win10 是一样的。
+- **能自动清的**：只读扫描、清预览窗格挂钩、删侧边栏 WPS 云盘并写屏蔽名单、禁用 Run 自启和 WPS 计划任务——这几块注册表和任务机制 Win8 跟 Win10 是一样的。
 - **不自动乱点的**：Office 默认打开方式。Win8/8.1 的“电脑设置”跟 Win10/11 完全不是一套界面，手头又没真机测试自动点击，所以脚本检测到是 Win8/8.1（Build < 10240）时会自动跳过 UIA 点按钮，只列出坏掉的后缀并给你手动恢复指引。手动恢复也就两分钟：
   1. 在 PowerShell 里运行 `control /name Microsoft.DefaultPrograms` 打开系统自带的“默认程序”；
   2. 点“设置默认程序” → 选 `Word` / `Excel` / `PowerPoint` → 点“将此程序设为默认值”；或者右键文档 → 打开方式 → 选择默认程序，选 Office 并去掉 WPS 的默认勾选。
@@ -64,7 +64,7 @@ Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 �
 
 只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 或 Git Bash 窗口里按回车**（Git Bash 里同一行原样直接跑，已实测，不用改任何引号）：
 
-**① 先体检一下（只读，不改任何东西，不用管理员）：**
+**① 先扫描一下（只读，不改任何东西，不用管理员）：**
 ```powershell
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
 ```
@@ -93,12 +93,12 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
 
-- **想先看有没有中招**：双击 `Check-WpsHijack.bat`（只读体检，跑完停在那给你看结果，按任意键关窗口）。
+- **想先看有没有中招**：双击 `Check-WpsHijack.bat`（只读扫描，跑完停在那给你看结果，按任意键关窗口）。
 - **想直接清理当前用户能修的**：双击 `Repair-WpsHijack.bat`。
 - **想连 HKLM 预览挂钩和计划任务一起清干净**：双击 `Repair-WpsHijack-Admin.bat`（会弹一次 Windows UAC 授权框，授权后新开的窗口会留在屏幕上给你看结果，看完手动关就行）。
 - **单文件 `WpsUnhijack.exe`**：下载下来双击，出中文菜单选 1/2/3/4 就行。它内嵌了所有 PowerShell 脚本，运行时解压到临时目录调用系统 PowerShell。
   - 提一嘴：这是没花钱买代码签名证书的 `.exe`，Windows SmartScreen 可能会提示“未知发布者”。介意的话**直接用 zip 里的 `.bat`**——纯文本右键就能看源码，零拦截。想自己编 `.exe` 也可以拿仓库里的 `build-launcher.ps1` 一键编出来（系统自带 `csc.exe`）。
-  - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读体检）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
+  - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读扫描）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
 
 ### 进阶参数（本地直接跑 .ps1）
 
