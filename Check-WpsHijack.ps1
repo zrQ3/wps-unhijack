@@ -36,6 +36,9 @@ function Write-Section([string]$Title) {
 Write-Host "WPS Unhijack - Read-only Report" -ForegroundColor Green
 Write-Host ("Timestamp : {0}" -f $r.Timestamp)
 Write-Host ("Elevated  : {0}" -f $r.IsAdmin)
+if ($r.PSObject.Properties.Name -contains 'OsBuild') {
+    Write-Host ("OS Build  : {0} (PowerShell {1})" -f $r.OsBuild, $r.PowerShellVersion)
+}
 
 Write-Section "Office associations ($($r.Office.Count) checked)"
 $r.Office | Format-Table Extension, Expected, Status, @{N='Exe';E={ if ($_.Exe.Length -gt 72) { $_.Exe.Substring(0,72) + '...' } else { $_.Exe } }} -AutoSize | Out-String | Write-Host

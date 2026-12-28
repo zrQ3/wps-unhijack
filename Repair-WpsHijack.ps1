@@ -100,7 +100,23 @@ Write-Host ("  Tasks disabled: {0} | HKLM Run removed: {1} | HKCU Run removed: {
     $st.TasksDisabled, $st.HklmRunRemoved, $st.HkcuRunRemoved, $st.StartupApprovedSet)
 
 Write-Host "Step 4/4: Checking Office associations (Word / Excel / PowerPoint)..." -ForegroundColor Cyan
-if (-not $SkipOfficeAssoc) {
+$osBuild = [int][Environment]::OSVersion.Version.Build
+if (-not $SkipOfficeAssoc -and $osBuild -lt 10240) {
+    # Windows 8 / 8.1 (and earlier): Settings is a different app (no ApplicationFrameHost, no ms-settings:defaultapps page).
+    # Do NOT run Win10/11 UI Automation blind; guide the user through built-in Default Programs instead.
+    $badOffice = @($before.Office | Where-Object { $_.Status -eq 'HIJACKED_BY_WPS' -or $_.Status -eq 'OPEN_WITH_FALLBACK' })
+    Write-Host ("  Windows 8/8.1 detected (OS build {0}, PowerShell {1}). Automatic Settings UIA repair is only enabled on Windows 10/11." -f $osBuild, $PSVersionTable.PSVersion) -ForegroundColor Yellow
+    if ($badOffice.Count -eq 0) {
+        Write-Host "  Office associations currently point to Office (or non-WPS apps by choice). No action needed." -ForegroundColor DarkGreen
+    } else {
+        Write-Host ("  {0} Office extension(s) are hijacked by WPS or stuck on Open With:" -f $badOffice.Count)
+        $badOffice | ForEach-Object { Write-Host ("    {0}: {1} -> {2}" -f $_.Extension, $_.Status, $_.Exe) }
+        Write-Host "  Manual 2-minute fix on Windows 8/8.1:"
+        Write-Host "    1. Open Control Panel 'Default Programs' with this command:  control /name Microsoft.DefaultPrograms"
+        Write-Host "    2. Click 'Set Default Programs' -> select Word / Excel / PowerPoint -> click 'Set this program as default'."
+        Write-Host "    3. Or right-click a hijacked file -> Open with -> Choose default program -> pick Word/Excel/PowerPoint (uncheck WPS)."
+    }
+} elseif (-not $SkipOfficeAssoc) {
     Import-Module (Join-Path $PSScriptRoot 'src\WpsUnhijack.OfficeUIA.psm1') -Force
     foreach ($app in @('Word', 'Excel', 'PowerPoint')) {
         Write-Host ("  Checking $app (only broken associations will be touched; do not move the mouse if Settings opens)...")

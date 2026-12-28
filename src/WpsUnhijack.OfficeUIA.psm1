@@ -236,7 +236,7 @@ function Set-OfficeDefaultApps {
         return $results
     }
     $hwnd = $afh.MainWindowHandle
-    [void][WpsUnhijackUi.Native]::SetWindowPos($hwnd, [IntPtr]::new(-1), 0, 0, 0, 0, 0x0053)
+    [void][WpsUnhijackUi.Native]::SetWindowPos($hwnd, (New-Object System.IntPtr -ArgumentList -1), 0, 0, 0, 0, 0x0053)
 
     try {
         foreach ($ext in $targetExts) {
@@ -312,7 +312,7 @@ function Set-OfficeDefaultApps {
         }
         Close-OpenWithBounded -SettingsHwnd $hwnd
     } finally {
-        [void][WpsUnhijackUi.Native]::SetWindowPos($hwnd, [IntPtr]::new(-2), 0, 0, 0, 0, 0x0053)
+        [void][WpsUnhijackUi.Native]::SetWindowPos($hwnd, (New-Object System.IntPtr -ArgumentList -2), 0, 0, 0, 0, 0x0053)
         if (-not $LeaveWindowOpen) {
             try {
                 $p = Get-Process -Id $afh.Id -ErrorAction Stop

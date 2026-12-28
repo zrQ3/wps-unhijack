@@ -95,7 +95,7 @@ namespace WpsUnhijackLauncher
 
         private static string ExtractEmbeddedFiles()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "wps-unhijack-1.0.1-portable");
+            string dir = Path.Combine(Path.GetTempPath(), "wps-unhijack-1.0.2-portable");
             Directory.CreateDirectory(Path.Combine(dir, "src"));
 
             string[] names = new string[]

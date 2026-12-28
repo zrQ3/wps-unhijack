@@ -34,11 +34,19 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 - `.wps` / `.wpt` / `.et` / `.dps` 国内格式，继续留给 WPS。
 - 不卸载 WPS、不删它的安装目录、不删系统服务（像 `wpscloudsvr` 这种只列出来给你看状态，清后台自启已经够它消停了）。
 
+**Windows 8 / 8.1 用户看这里：**
+- 系统自带的 PowerShell 3.0 / 4.0 就能跑（不用升级 PowerShell），下面第 0 条粘贴到 PowerShell 的命令在 Win8/8.1 上同样能用。所有 `.ps1` / `.psm1` 都已去掉 PS 5 才有的语法（比如 `[IntPtr]::new()`），计划任务有 `Get-ScheduledTask` + `Schedule.Service` COM + `schtasks.exe` 三重兜底。
+- **能自动清的**：只读体检、清预览窗格挂钩、删侧边栏 WPS 云盘并写屏蔽名单、禁用 Run 自启和 WPS 计划任务——这几块注册表和任务机制 Win8 跟 Win10 是一样的。
+- **不自动乱点的**：Office 默认打开方式。Win8/8.1 的“电脑设置”跟 Win10/11 完全不是一套界面，手头又没真机测试自动点击，所以脚本检测到是 Win8/8.1（Build < 10240）时会自动跳过 UIA 点按钮，只列出坏掉的后缀并给你手动恢复指引。手动恢复也就两分钟：
+  1. 在 PowerShell 里运行 `control /name Microsoft.DefaultPrograms` 打开系统自带的“默认程序”；
+  2. 点“设置默认程序” → 选 `Word` / `Excel` / `PowerPoint` → 点“将此程序设为默认值”；或者右键文档 → 打开方式 → 选择默认程序，选 Office 并去掉 WPS 的默认勾选。
+- 实话实说：Win8 兼容是按 PS 3.0 语法和机制改的、模块加载和 COM 兜底都在本机单独验证过，但**没在真实 Win8 系统上完整跑过一遍**，遇到情况欢迎来开 Issue。
+
 ---
 
 ## 使用
 
-Windows 10 / 11 直接用系统自带的 `powershell.exe`（5.1）跑就行，不用装任何模块或第三方库。
+Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 用自带的 PowerShell 3.0/4.0 跑（Office 关联部分见上面的 Win8 说明）。不用装任何模块或第三方库。
 
 ### 方式 0：直接在 PowerShell 里粘贴一条命令（最省事，不用下载 zip 也不用点鼠标）
 

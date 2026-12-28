@@ -256,24 +256,62 @@ function Get-WpsRunEntries {
     return $out
 }
 
-function Get-WpsScheduledTasks {
-    $res = @()
+function Get-WpsComTaskList {
+    param($Folder, [int]$Depth)
+    $items = @()
+    if ($Depth -gt 4) { return $items }
     try {
-        $tasks = Get-ScheduledTask -ErrorAction SilentlyContinue
-        foreach ($t in $tasks) {
-            foreach ($a in $t.Actions) {
-                $cmd = "$($a.Execute) $($a.Arguments)"
-                if ($cmd -match '(?i)wps|kingsoft') {
-                    $res += [pscustomobject]@{
-                        TaskPath = $t.TaskPath
-                        TaskName = $t.TaskName
-                        State    = "$($t.State)"
-                        Command  = $cmd.Trim()
-                    }
-                    break
+        foreach ($t in @($Folder.GetTasks(1))) {
+            $cmd = ''
+            try {
+                for ($i = 1; $i -le $t.Definition.Actions.Count; $i++) {
+                    $a = $t.Definition.Actions.Item($i)
+                    $cmd += ' ' + "$($a.Path) $($a.Arguments)"
                 }
+            } catch {}
+            if ($cmd -match '(?i)wps|kingsoft') {
+                $tp = $t.Path
+                $name = $t.Name
+                $tpath = $tp.Substring(0, $tp.Length - $name.Length)
+                $st = 'Disabled'
+                if ([int]$t.State -ne 1) { $st = 'Ready' }
+                $items += [pscustomobject]@{ TaskPath = $tpath; TaskName = $name; State = $st; Command = $cmd.Trim() }
             }
         }
+        foreach ($sub in @($Folder.GetFolders(0))) {
+            $items += @(Get-WpsComTaskList -Folder $sub -Depth ($Depth + 1))
+        }
+    } catch {}
+    return $items
+}
+
+function Get-WpsScheduledTasks {
+    $res = @()
+    if (Get-Command Get-ScheduledTask -ErrorAction SilentlyContinue) {
+        try {
+            $tasks = Get-ScheduledTask -ErrorAction SilentlyContinue
+            foreach ($t in $tasks) {
+                foreach ($a in $t.Actions) {
+                    $cmd = "$($a.Execute) $($a.Arguments)"
+                    if ($cmd -match '(?i)wps|kingsoft') {
+                        $res += [pscustomobject]@{
+                            TaskPath = $t.TaskPath
+                            TaskName = $t.TaskName
+                            State    = "$($t.State)"
+                            Command  = $cmd.Trim()
+                        }
+                        break
+                    }
+                }
+            }
+            return $res
+        } catch {}
+    }
+    # Fallback via Task Scheduler COM (PowerShell 3.0+ / Windows 8+)
+    try {
+        $svc = New-Object -ComObject Schedule.Service
+        $svc.Connect()
+        $res = @(Get-WpsComTaskList -Folder ($svc.GetFolder('')) -Depth 0)
     } catch {}
     return $res
 }
@@ -281,7 +319,8 @@ function Get-WpsScheduledTasks {
 function Get-WpsServices {
     $res = @()
     try {
-        $svcs = Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.PathName -match '(?i)wps|kingsoft' }
+        $allSvcs = if (Get-Command Get-CimInstance -ErrorAction SilentlyContinue) { Get-CimInstance Win32_Service -ErrorAction SilentlyContinue } else { Get-WmiObject Win32_Service -ErrorAction SilentlyContinue }
+        $svcs = $allSvcs | Where-Object { $_.PathName -match '(?i)wps|kingsoft' }
         foreach ($s in $svcs) {
             $res += [pscustomobject]@{
                 Name      = $s.Name
@@ -331,6 +370,8 @@ function Get-WpsHijackReport {
     return [pscustomobject]@{
         Timestamp      = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
         IsAdmin        = (Test-IsAdmin)
+        OsBuild        = ([int][Environment]::OSVersion.Version.Build)
+        PowerShellVersion = ($PSVersionTable.PSVersion.ToString())
         Office         = $office
         Images         = $images
         PreviewHooks   = @(Find-WpsPreviewHooks -AllExtensions:$AllExtensions)
@@ -350,9 +391,18 @@ function Disable-WpsStartup {
     # 1. Scheduled tasks (requires admin to disable most WPS tasks)
     $tasks = @(Get-WpsScheduledTasks)
     foreach ($t in $tasks) {
+        $fullName = ($t.TaskPath.TrimEnd('') + '' + $t.TaskName)
+        if (Get-Command Disable-ScheduledTask -ErrorAction SilentlyContinue) {
+            try {
+                Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop | Out-Null
+                $summary.TasksDisabled++
+                continue
+            } catch {}
+        }
+        # Fallback via schtasks.exe (locale-independent flags, works on PS 3.0 / Windows 8)
         try {
-            Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop | Out-Null
-            $summary.TasksDisabled++
+            $p = Start-Process -FilePath 'schtasks.exe' -ArgumentList @('/Change', '/TN', $fullName, '/Disable') -WindowStyle Hidden -Wait -PassThru -ErrorAction Stop
+            if ($p.ExitCode -eq 0) { $summary.TasksDisabled++ }
         } catch {}
     }
 
