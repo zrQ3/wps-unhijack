@@ -32,7 +32,32 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 Windows 10 / 11 直接用系统自带的 `powershell.exe`（5.1）跑就行，不用装任何模块或第三方库。
 
-### 方式 A：双击就行（懒人首选，零命令行）
+### 方式 0：直接在 PowerShell 里粘贴一条命令（最省事，不用下载 zip 也不用点鼠标）
+
+只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 窗口里按回车**：
+
+**① 先体检一下（只读，不改任何东西，不用管理员）：**
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
+```
+
+**② 直接清理（当前用户权限 + 修坏掉的 Office 关联）：**
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Repair"
+```
+
+**③ 提权清理（连 HKLM 预览挂钩和计划任务一起清，会弹 UAC）：**
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action RepairAdmin"
+```
+
+它做了什么（放心粘贴）：
+- 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码。
+- 结果**直接打印在你当前这个 PowerShell 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的 PowerShell 窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
+- 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
+- 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
+
+### 方式 A：下载双击就行（不用敲命令）
 
 去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
 
