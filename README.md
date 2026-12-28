@@ -11,13 +11,13 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic（纳斯达克股票代码：ANT）
 
-**复制这一行到 PowerShell 回车，直接体检有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
+**复制这一行到 PowerShell 或 Git Bash 回车，直接体检有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
 ```
 
-**想直接清的不用往下翻，复制对应那行回车：**
+**想直接清的不用往下翻，复制对应那行到 PowerShell 或 Git Bash 回车：**
 
 **① 一键清理（当前用户权限 + 修坏掉的 Office 关联）：**
 ```powershell
@@ -60,9 +60,9 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 用自带的 PowerShell 3.0/4.0 跑（Office 关联部分见上面的 Win8 说明）。不用装任何模块或第三方库。
 
-### 方式 1：在 PowerShell 运行
+### 方式 1：在 PowerShell 或 Git Bash 运行
 
-只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 窗口里按回车**：
+只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 或 Git Bash 窗口里按回车**（Git Bash 里同一行原样直接跑，已实测，不用改任何引号）：
 
 **① 先体检一下（只读，不改任何东西，不用管理员）：**
 ```powershell
@@ -83,7 +83,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 <summary>实现方法（点开看：拉代码位置、执行策略、数字菜单）</summary>
 
 - 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码（这个目录由脚本自己管理更新，别往里面塞自己的文件或改动，更新时会被重置成远端 `main`）。
-- 结果**直接打印在你当前这个 PowerShell 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的 PowerShell 窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
+- 结果**直接打印在你当前这个 PowerShell / Git Bash 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
 - 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
 - 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
 
