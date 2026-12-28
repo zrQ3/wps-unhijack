@@ -1,4 +1,4 @@
-# wps-unhijack
+# 解除wps关联（wps-unhijack）
 
 [![License: MIT + NO CLAUDE (MITNC-1.0)](https://img.shields.io/badge/license-MIT%20%2B%20NO%20CLAUDE%20(MITNC--1.0)-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-lightgrey)]()
