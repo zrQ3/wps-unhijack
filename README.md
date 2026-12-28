@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 用自带的 PowerShell 3.0/4.0 跑（Office 关联部分见上面的 Win8 说明）。不用装任何模块或第三方库。
 
-### 方式 1：直接在 PowerShell 里粘贴一行（最省事，不用下载 zip 也不用点鼠标）
+### 方式 1：在 PowerShell 粘贴一行
 
 只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 窗口里按回车**：
 
@@ -73,7 +73,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 - 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
 - 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
 
-### 方式 2：下载双击就行（不用敲命令）
+### 方式 2：下载解压后双击
 
 去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
 
@@ -84,7 +84,7 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
   - 提一嘴：这是没花钱买代码签名证书的 `.exe`，Windows SmartScreen 可能会提示“未知发布者”。介意的话**直接用 zip 里的 `.bat`**——纯文本右键就能看源码，零拦截。想自己编 `.exe` 也可以拿仓库里的 `build-launcher.ps1` 一键编出来（系统自带 `csc.exe`）。
   - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读体检）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
 
-### 方式 3：用 PowerShell 命令跑
+### 方式 3：PowerShell 跑本地脚本
 
 在仓库根目录打开 PowerShell：
 
