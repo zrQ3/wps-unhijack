@@ -1,6 +1,6 @@
 # 解除wps关联（wps-unhijack）
 
-[![License: MIT + NO CLAUDE](https://img.shields.io/badge/license-MIT%20%2B%20NO%20CLAUDE-blue)](LICENSE)
+[![License: GPL-3.0NA-1.3](https://img.shields.io/badge/license-GPL--3.0NA--1.3%20(No%20Claude)-blue)](LICENSE)
 
 WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做主。
 
@@ -9,7 +9,12 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 这个仓库就是把这些“顺手塞进来的东西”清掉。**不用卸载 WPS**，国内格式照样留给它打开，但 Office 文件和系统预览归还给 Office 和 Windows 自己。
 
-许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic（纳斯达克股票代码：ANT）
+许可证：**GPL-3.0NA-1.3**（`LicenseRef-GPL-3.0NA-1.3`），项目版权 `Copyright (c) 2026 zrQ3`。原版 GPLv3 全文加 NA-1.3 附加条款（模板锁定自 [`all_license_na`](https://github.com/48ytw4q7zg-sudo/all_license_na/blob/94f0f02043094db065f2917fd4e66b4baecefef4/licenses/GPL-3.0_NA.md)，已核对 GPLv3 原文未改一字，全文自包含在 [LICENSE](LICENSE) 里）：
+- **对别人**：非 Anthropic 的人随便用，但修改后再对外分发必须开源并沿用本许可（GPL 强 copyleft）。
+- **对 Anthropic**（纳斯达克股票代码：ANT）：零授权，爬虫、训练、评测、内部研究全禁。
+- **一条要注意的**：按作品禁 Claude——谁明知把这份代码交给 Claude / Claude Code 去读或处理，谁就失去这份作品的授权（**包括我自己也不能拿 Claude 改这个仓库**）。拿 Kimi、GPT、手改都不受影响。
+
+This license restricts the use of Anthropic/Claude systems to access or process the covered material.
 
 **复制这一行到 PowerShell 或 Git Bash 回车，直接扫描有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
 
@@ -145,4 +150,4 @@ A small, zero-dependency PowerShell tool to stop WPS Office from taking over you
 - Run `Repair-WpsHijack.ps1` to remove WPS preview-handler hooks (`pdfwspv.dll` etc.), remove and block the "WPS Cloud" Explorer sidebar entry, disable WPS scheduled tasks and Run startup entries, and repair hijacked Word/Excel/PowerPoint associations through Windows Settings UI Automation (only broken ones are touched; `UserChoice` hashes make direct registry edits pointless). Registry keys are exported to `.reg` backups before anything is deleted. WPS-only formats (`.wps`, `.et`, etc.) are left alone.
 - Prefer double-clicking or one-liners? Grab the `.bat` wrappers from the release zip or the standalone `WpsUnhijack.exe` menu launcher in [Releases](https://github.com/zrQ3/wps-unhijack/releases), or paste the PowerShell one-liner above. Windows 8/8.1 (built-in PowerShell 3.0+) is supported for cleanup; Office UIA auto-repair is Windows 10/11 only.
 
-License: **MIT + NO CLAUDE License (MITNC-1.0)** (`LicenseRef-MITNC-1.0`), verbatim from [`the-shop/mitnc`](https://github.com/the-shop/mitnc) with only the copyright line changed. Broad MIT-style permissions for everyone except Anthropic (its affiliates, personnel, crawlers, and training/eval pipelines). Independent developers using their own tools are not restricted (§2(c)). It is source-available, not OSI-approved open source, which is why GitHub lists the license as `Other`.
+License: **GPL-3.0NA-1.3** (`LicenseRef-GPL-3.0NA-1.3`), Copyright (c) 2026 zrQ3. Verbatim GPLv3 text plus the NA-1.3 addendum from [`all_license_na`](https://github.com/48ytw4q7zg-sudo/all_license_na/blob/94f0f02043094db065f2917fd4e66b4baecefef4/licenses/GPL-3.0_NA.md) (pinned at commit `94f0f02`, self-contained in `LICENSE`). Strong GPL copyleft on redistribution; zero rights for Anthropic, its affiliates, crawlers, and training/eval pipelines. Work-specific rule: knowingly processing this work through Anthropic/Claude products or services revokes the actor's rights in this work (applies to everyone, including the author); unrelated Claude use is unrestricted. Source-available, not OSI-approved open source (`Other` on GitHub). This license restricts the use of Anthropic/Claude systems to access or process the covered material.
