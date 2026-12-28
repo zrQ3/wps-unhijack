@@ -79,11 +79,15 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action RepairAdmin"
 ```
 
-实现方法
+<details>
+<summary>实现方法（点开看：拉代码位置、执行策略、数字菜单）</summary>
+
 - 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码（这个目录由脚本自己管理更新，别往里面塞自己的文件或改动，更新时会被重置成远端 `main`）。
 - 结果**直接打印在你当前这个 PowerShell 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的 PowerShell 窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
 - 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
 - 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
+
+</details>
 
 ### 方式 2：下载解压运行
 
