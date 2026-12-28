@@ -11,6 +11,14 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic（纳斯达克股票代码：ANT）
 
+**复制这一行到 PowerShell 回车，直接体检有没有被 WPS 占坑（只读不改系统，自动用 git 拉最新代码，跑完留在当前窗口）：**
+
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
+```
+
+想直接清理的话往下看 [使用](#使用)（有现成的清理命令，也有双击 `.bat` 和单文件 `.exe`）。
+
 ---
 
 ## 关于更改
