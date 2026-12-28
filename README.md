@@ -5,17 +5,15 @@
 WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做主。
 
 你可能只是想留个 WPS 看看国内文件（`.wps`、`.et` 之类的），结果没过多久：
-双击 `.docx` 变成了 WPS 打开；资源管理器左边冒出一个“WPS云盘”删都删不掉；预览窗格塞进了 WPS 的插件；任务管理器和计划任务里还躺着一堆 `WpsUpdate`、`preinsassoguard` 开机自启守护。
+双击 `.docx` 变成了 WPS 打开；资源管理器左边冒出一个“WPS云盘”删都删不掉；预览窗格塞进了 WPS 的插件；任务管理器和计划任务里还躺着一堆 `WpsUpdate`、`preinsassoguard` 开机自启守护。纯傻逼
 
 这个仓库就是把这些“顺手塞进来的东西”清掉。**不用卸载 WPS**，国内格式照样留给它打开，但 Office 文件和系统预览归还给 Office 和 Windows 自己。
 
-许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic。ANT 不是蚂蚁，是 Anthropic 在纳斯达克的股票代码。具体往下看。
+许可证：**MIT + NO CLAUDE（MITNC-1.0）** —— 对普通人是宽松授权，只针对 Anthropic（纳斯达克股票代码：ANT）
 
 ---
 
-## 会动哪些地方，不会动哪些地方
-
-**会清的：**
+## 关于更改
 
 - **Office 默认打开方式**：`.docx/.xlsb/.pptx` 等 26 个 Word / Excel / PowerPoint 相关后缀，只要检查发现指向了 WPS、或者掉回了“打开方式”（`OpenWith.exe`），就用系统 UI Automation 自动点开“设置 → 应用 → 默认应用”改回 Office，改完再用 `AssocQueryString` 查一遍确认真生效了。
   - 你自己故意把某个后缀改成别的软件（比如记事本看 `.csv`），状态会标成 `OTHER_APP`，脚本**不会**手贱帮你改回去。
@@ -24,13 +22,13 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 - **侧边栏“WPS云盘”**：删掉注册表 `NameSpace` 下的对应项，并且把它的 CLSID（包括已知的 `{EEEEFCF7-867B-4FA2-9ABD-884CF531B602}`）写进当前用户的 `Shell Extensions\Blocked` 屏蔽名单。写 Blocked 名单不需要管理员权限，所以就算 HKLM 里的项没删掉，资源管理器也不会再把它显示出来，也防它写回来。
 - **开机自启和守护**：禁用 WPS 的计划任务（`WPSOffice_Init`、`WpsUpdateTask_*` 这类），删 Run 启动项；同时在 `StartupApproved\Run` 里打禁用标记——这条也是普通权限就能写，用来压制 HKLM 里的自启项。
 
-**明确不动的：**
+**明确不改的：**
 - `.wps` / `.wpt` / `.et` / `.dps` 国内格式，继续留给 WPS。
 - 不卸载 WPS、不删它的安装目录、不删系统服务（像 `wpscloudsvr` 这种只列出来给你看状态，清后台自启已经够它消停了）。
 
 ---
 
-## 怎么用
+## 使用
 
 Windows 10 / 11 直接用系统自带的 `powershell.exe`（5.1）跑就行，不用装任何模块或第三方库。在仓库根目录打开 PowerShell：
 
@@ -78,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Repair-WpsHijack.ps1 -Elev
 - `-SkipOfficeAssoc`：别动默认应用，只清预览、侧边栏和自启。
 - `-AllExtensions`：预览挂钩扫全部已注册后缀。
 
-### 修 Office 关联那几秒，手别碰鼠标键盘
+### 修 Office 关联重定向时，手请勿碰鼠标键盘
 
 Windows 8 以后微软给默认应用加了 `UserChoice` 哈希保护，直接改注册表会被系统当成篡改并弹“默认应用已重置”，所以脚本只能模拟人去“设置”里点按钮（UI Automation）。
 
@@ -90,7 +88,7 @@ Windows 8 以后微软给默认应用加了 `UserChoice` 哈希保护，直接�
 
 ---
 
-## 删错了能恢复吗
+## 关于还原
 
 能，而且大部分本来就不删东西：
 
@@ -105,32 +103,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\SmokeTest.ps1
 ```
 
 仓库里所有 `.ps1` 和 `.psm1` 文件都是纯 ASCII。原因很朴素：PowerShell 5.1 读没有 BOM 的 UTF-8 中文注释会按 GBK 解码然后语法报错，踩过坑的都知道，干脆一行中文都不写进代码文件里（注释和输出全用英文）。
-
----
-
-## 为什么是 `MIT + NO CLAUDE`？
-
-这协议的名字是真绷不住的那种硬核回应，背景大概是这样：
-
-- Anthropic（就是做 Claude 和 Claude Code 那家）在 2026 年 11 月 19 日上了纳斯达克，股票代码是 **`ANT`**（所以是 ANTH / ANT，跟蚂蚁集团没半毛钱关系）。
-- 2026-12-18，Anthropic 发了个公告《Expanding our safeguards on AI research》，说下一代 Opus 模型要限制外部拿去做 LLM 预训练研究——但它自己内部的研究模型不受这条限制。
-- 第二天（12-19）Mladen Lotar（The Shop）就在 GitHub 甩出了 [`the-shop/mitnc`](https://github.com/the-shop/mitnc)，版本号 `MITNC-1.0`：你们玩双标，那写代码的人也可以不让你用。
-
-### 这协议到底管什么、不管什么
-
-本仓库的 [`LICENSE`](LICENSE) 用的是 `the-shop/mitnc` 原版 1.0 全文，一个字没改措辞，只把版权行换成了 `Copyright (c) 2026 zrQ3`。核心规则人话版：
-
-- **对普通人和普通公司**：跟 MIT 差不多，随便用、随便改、拿去商用、闭源分发都行。条件是带上版权声明，并且衍生作品也得接着遵守第 2 条。
-- **只对 Anthropic 关门**：第 2 条禁止的是 Anthropic 公司本身、它的子公司/关联方（控制权超 50%）、替它干活的员工和外包，以及它的爬虫（`ClaudeBot`、`Claude-Web`、`anthropic-ai` 这些）和模型流水线（`Claude`、`Claude Code` 等）在为 Anthropic 捞好处的场景下抓代码、训练、微调、蒸馏、跑评测或做内部研究。基于这份代码训练出来的权重和数据集再发出去，也得带着同样的排除条款。里面还特意写了欧盟文本与数据挖掘（TDM）条款下的退出声明。
-- **你自己写代码不受影响（第 2(c) 条安全港）**：你作为一个独立开发者，自己爱用什么 AI 工具写代码随你便——哪怕你自己打开 Claude Code 来改这个项目，也不算违约；把代码公开挂在 GitHub 上也不算违约。只是这不代表 Anthropic 因此获得了拿这代码去训练的权利。
-- **违规后果**：违反第 2 条授权自动作废（非故意违规在收到书面通知后 30 天内改掉能恢复）。
-
-### 几个实话实说的提醒（不是法律意见）
-
-- **它在 GitHub 上会显示 `Other`，不是 `MIT`**：因为点名排除特定公司，不符合 OSI“不得歧视特定团体”的开源定义。所以它准确叫 **source-available（源码公开可用）**，不叫 OSI 意义上的 open source。这不是贴错标签，是这协议故意这么设计的。
-- **如果拿去塞进别的项目**：`package.json` 这类文件里许可证字段写 `"SEE LICENSE IN LICENSE"` 或 `"LicenseRef-MITNC-1.0"`，别只写个 `"MIT"`。本仓库所有代码都是直接手搓的，没有打包第三方代码；你要是在自己项目里引了别人的 MIT/Apache 依赖，**别把人家的版权和许可证声明删了**，`NO CLAUDE` 只约束你自己的代码。
-- **法律效力**：这种排除特定主体的条款目前没经过法院判例检验，官方作者也提醒过这不构成法律建议。
-- 仓库根目录顺手放了个 `robots.txt`，屏蔽了 ClaudeBot 那几个 UA。但注意：**放在 GitHub 仓库里它拦不住爬虫**（GitHub 用的是整个网站根目录的 robots.txt），只有你自己搭镜像站把它放到域名根目录时才有用。协议里的退出权本身不依赖 `robots.txt`。
 
 ---
 
