@@ -17,7 +17,19 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
 ```
 
-想直接清理的话往下看 [关于使用](#关于使用)（有现成的清理命令，也有双击 `.bat` 和单文件 `.exe`）。
+**想直接清的不用往下翻，复制对应那行回车：**
+
+**① 一键清理（当前用户权限 + 修坏掉的 Office 关联）：**
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Repair"
+```
+
+**② 一键彻底清（连 HKLM 预览挂钩和计划任务一起清，弹一次 UAC）：**
+```powershell
+powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action RepairAdmin"
+```
+
+想双击 `.bat` 或下载单文件 `.exe` 的，看下面 [关于使用](#关于使用) 里的方式 2。
 
 ---
 
