@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 <#
 .SYNOPSIS
     Repair WPS Office hijacking of Office file associations, preview handlers, sidebar, and startup items.

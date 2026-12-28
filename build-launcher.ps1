@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 # build-launcher.ps1 - compiles WpsUnhijack.exe using the built-in .NET Framework csc.exe (no Visual Studio needed)
 [CmdletBinding()]
 param(

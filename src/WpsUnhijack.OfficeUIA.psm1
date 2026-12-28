@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 # WpsUnhijack.OfficeUIA.psm1
 # Repairs Office file associations through the official Windows 11 Settings UI using UI Automation.
 #

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 # WpsUnhijack.Core.psm1
 # Core detection and cleanup functions for WPS Office shell / association hijacking on Windows 10/11.
 # Code and messages are ASCII-only so Windows PowerShell 5.1 parses this file without BOM issues.

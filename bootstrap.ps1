@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 # bootstrap.ps1 - PowerShell entry point for wps-unhijack.
 # Clones (or updates) the repo with git into %LOCALAPPDATA%\wps-unhijack when run remotely,
 # and executes the selected action in the current console window via a child PowerShell process

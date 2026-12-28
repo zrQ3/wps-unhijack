@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-GPL-3.0NA-1.3
 <#
 .SYNOPSIS
     Read-only audit of WPS Office shell / file-association / startup hijacking on Windows 10/11.
