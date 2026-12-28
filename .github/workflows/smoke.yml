@@ -17,5 +17,9 @@ jobs:
       - name: Run read-only check (JSON mode)
         shell: powershell
         run: |
-          .\Check-WpsHijack.ps1 -Json | Out-File -Encoding utf8 check-report.json
-          Write-Host "Report size: $((Get-Item check-report.json).Length) bytes"
+          # Exit code 1 from Check-WpsHijack.ps1 means "non-default associations found", which is expected on a clean runner without Office.
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1 -Json | Out-File -Encoding utf8 check-report.json
+          $report = Get-Content -Raw -Path check-report.json | ConvertFrom-Json
+          if ($null -eq $report -or $null -eq $report.Office) { throw "JSON report is missing expected fields" }
+          Write-Host ("Check produced valid JSON. Office entries checked: {0}; Preview hooks: {1}; Sidebar: {2}" -f @($report.Office).Count, @($report.PreviewHooks).Count, @($report.Sidebar).Count)
+          exit 0
