@@ -17,7 +17,7 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action Check"
 ```
 
-想直接清理的话往下看 [使用](#使用)（有现成的清理命令，也有双击 `.bat` 和单文件 `.exe`）。
+想直接清理的话往下看 [关于使用](#关于使用)（有现成的清理命令，也有双击 `.bat` 和单文件 `.exe`）。
 
 ---
 
@@ -44,11 +44,11 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 
 ---
 
-## 使用
+## 关于使用
 
 Windows 10 / 11 用系统自带的 `powershell.exe`（5.1）；Windows 8 / 8.1 用自带的 PowerShell 3.0/4.0 跑（Office 关联部分见上面的 Win8 说明）。不用装任何模块或第三方库。
 
-### 方式 1：在 PowerShell 粘贴一行
+### 方式 1：在 PowerShell 运行
 
 只要电脑上有 `git`（Windows 装了 Git for Windows 就行），复制对应那行到 **PowerShell 窗口里按回车**：
 
@@ -67,13 +67,13 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
 powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/zrQ3/wps-unhijack/main/bootstrap.ps1))) -Action RepairAdmin"
 ```
 
-它做了什么（放心粘贴）：
+实现方法
 - 通过 `git clone` 把最新代码拉到 `%LOCALAPPDATA%\wps-unhijack`；以后每次再粘贴运行都会先 `git fetch` 更新到最新 `main`，永远跑的是最新代码（这个目录由脚本自己管理更新，别往里面塞自己的文件或改动，更新时会被重置成远端 `main`）。
 - 结果**直接打印在你当前这个 PowerShell 窗口里**，不会弹一堆窗口，跑完自动回到你的命令行提示符（不会把你的 PowerShell 窗口关掉）。只有选 ③ UAC 提权那一步会按 Windows 规矩新开一个管理员窗口，结果留在那个窗口给你看。
 - 外层那圈 `powershell -ExecutionPolicy Bypass` 只是为了临时绕过单进程执行策略限制，**不会修改你系统的全局执行策略**。没有 `git` 时它也会自动退化成下载 GitHub zip 解压运行。
 - 如果懒得记参数，把行尾的 `-Action Check` 直接删掉再回车，会出来一个数字菜单让你选 1~4。
 
-### 方式 2：下载解压后双击
+### 方式 2：下载解压运行
 
 去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
 
@@ -84,53 +84,16 @@ powershell -ExecutionPolicy Bypass -NoProfile -Command "& ([scriptblock]::Create
   - 提一嘴：这是没花钱买代码签名证书的 `.exe`，Windows SmartScreen 可能会提示“未知发布者”。介意的话**直接用 zip 里的 `.bat`**——纯文本右键就能看源码，零拦截。想自己编 `.exe` 也可以拿仓库里的 `build-launcher.ps1` 一键编出来（系统自带 `csc.exe`）。
   - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读体检）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
 
-### 方式 3：PowerShell 跑本地脚本
+### 进阶参数（本地直接跑 .ps1）
 
-在仓库根目录打开 PowerShell：
+自己 `git clone` 了仓库或者解压了 Release zip 的，在目录里直接跑 `.\Check-WpsHijack.ps1` 和 `.\Repair-WpsHijack.ps1` 就行（执行策略拦的话前面套 `powershell -ExecutionPolicy Bypass -File`）。`Check` 纯只读，全绿退出码 `0`，发现问题退出码 `1`。
 
-#### 1. 先看看有没有中招（纯只读，不用管理员）
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1
-```
-
-它不改注册表、不停进程、不弹窗，跑完就退。输出全绿就是干净的；发现问题会返回退出码 `1`（方便你自己写脚本调用）。
-
-想导出 JSON 或者扫得更细：
-
-```powershell
-# 输出 JSON
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1 -Json
-
-# 遍历系统里所有注册过的后缀查预览挂钩（慢一点，但更全）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-WpsHijack.ps1 -AllExtensions
-```
-
-#### 2. 清理
-
-只想预览一下它会干啥、绝不改东西，加 `-DryRun`：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Repair-WpsHijack.ps1 -DryRun
-```
-
-直接清（当前用户能清的都清掉，还会修 Office 关联）：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Repair-WpsHijack.ps1 -RestartExplorer
-```
-
-`-RestartExplorer` 会自动重启一下资源管理器，让侧边栏和预览窗格马上刷新。不想重启 Explorer 就不加，手动按 `Alt+P` 开关一下预览窗格也行。
-
-如果清完报告里还提示 HKLM 预览挂钩或计划任务没权限删，加 `-Elevate` 再来一遍（只有你主动加这个参数才会弹 Windows 的 UAC 授权框）：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Repair-WpsHijack.ps1 -Elevate -RestartExplorer
-```
-
-其他几个开关：
-- `-SkipOfficeAssoc`：别动默认应用，只清预览、侧边栏和自启。
-- `-AllExtensions`：预览挂钩扫全部已注册后缀。
+`Repair-WpsHijack.ps1` 常用开关：
+- `-DryRun`：只预演要干啥，不改东西。
+- `-RestartExplorer`：清完自动重启资源管理器，让侧边栏和预览窗格立刻刷新。
+- `-Elevate`：弹 UAC 提权清 HKLM 挂钩和计划任务。
+- `-SkipOfficeAssoc`：只清预览、侧边栏、自启，不动默认应用。
+- `-AllExtensions`：预览挂钩扫全部已注册后缀（慢一点但更全）；`Check` 还支持 `-Json` 导出结果。
 
 ### Windows 10 / 11 修 Office 关联时，手请勿碰鼠标键盘
 
@@ -146,8 +109,6 @@ Windows 8 起微软给默认应用加了 `UserChoice` 哈希保护，直接改�
 
 ## 关于还原
 
-能，而且大部分本来就不删东西：
-
 1. **注册表**：只要脚本真要删某个注册表键/值，动手前一定先用 `reg.exe export` 导出到 `backup_年月日_时分秒\` 文件夹里。后悔了右键里面的 `.reg` 文件选“合并”就导回去了（HKLM 的项合并时需要管理员确认）。这个目录已经写进 `.gitignore`，不会误传 GitHub。
 2. **侧边栏屏蔽名单**：如果想把某个被屏蔽的云盘图标加回来，去 `HKCU\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked` 删掉对应的 CLSID 值就行。
 3. **计划任务**：只是 `Disable`（禁用），没有删除任务本身。想恢复去“任务计划程序”右键启用即可。
@@ -158,9 +119,7 @@ Windows 8 起微软给默认应用加了 `UserChoice` 哈希保护，直接改�
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\SmokeTest.ps1
 ```
 
-仓库里所有 `.ps1` 和 `.psm1` 文件都是纯 ASCII。原因很朴素：PowerShell 5.1 读没有 BOM 的 UTF-8 中文注释会按 GBK 解码然后语法报错，踩过坑的都知道，干脆一行中文都不写进代码文件里（注释和输出全用英文）。
-
----
+仓库里所有 `.ps1` 和 `.psm1` 文件都是纯 ASCII。
 
 ## English TL;DR
 
