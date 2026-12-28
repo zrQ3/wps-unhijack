@@ -30,7 +30,22 @@ WPS 最烦人的地方不是弹广告，是它老觉得你的电脑该由它做�
 
 ## 使用
 
-Windows 10 / 11 直接用系统自带的 `powershell.exe`（5.1）跑就行，不用装任何模块或第三方库。在仓库根目录打开 PowerShell：
+Windows 10 / 11 直接用系统自带的 `powershell.exe`（5.1）跑就行，不用装任何模块或第三方库。
+
+### 方式 A：双击就行（懒人首选，零命令行）
+
+去 [Releases](https://github.com/zrQ3/wps-unhijack/releases) 下载最新版 zip 解压（或者下 `WpsUnhijack.exe` 单文件版）：
+
+- **想先看有没有中招**：双击 `Check-WpsHijack.bat`（只读体检，跑完停在那给你看结果，按任意键关窗口）。
+- **想直接清理当前用户能修的**：双击 `Repair-WpsHijack.bat`。
+- **想连 HKLM 预览挂钩和计划任务一起清干净**：双击 `Repair-WpsHijack-Admin.bat`（会弹一次 Windows UAC 授权框，授权后新开的窗口会留在屏幕上给你看结果，看完手动关就行）。
+- **单文件 `WpsUnhijack.exe`**：下载下来双击，出中文菜单选 1/2/3/4 就行。它内嵌了所有 PowerShell 脚本，运行时解压到临时目录调用系统 PowerShell。
+  - 提一嘴：这是没花钱买代码签名证书的 `.exe`，Windows SmartScreen 可能会提示“未知发布者”。介意的话**直接用 zip 里的 `.bat`**——纯文本右键就能看源码，零拦截。想自己编 `.exe` 也可以拿仓库里的 `build-launcher.ps1` 一键编出来（系统自带 `csc.exe`）。
+  - 它也能在命令行里直接跑：`.\WpsUnhijack.exe --check`（只读体检）、`.\WpsUnhijack.exe --dry-run`（预演清理），退出码跟 PowerShell 版一致。
+
+### 方式 B：用 PowerShell 命令跑（适合老手）
+
+在仓库根目录打开 PowerShell：
 
 ### 1. 先看看有没有中招（纯只读，不用管理员）
 

@@ -28,7 +28,8 @@ if ($Elevate -and -not (Test-IsAdmin)) {
         Write-Host "[DryRun] Would relaunch elevated via UAC to perform HKLM cleanup."
     } else {
         Write-Host "Relaunching as Administrator via UAC prompt (please approve the Windows security dialog)..." -ForegroundColor Cyan
-        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
+        # -NoExit keeps the elevated console open so users can read the AFTER summary before closing it
+        $argList = @('-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
         foreach ($k in $PSBoundParameters.Keys) {
             if ($k -eq 'Elevate') { continue }
             $v = $PSBoundParameters[$k]

@@ -23,3 +23,9 @@ jobs:
           if ($null -eq $report -or $null -eq $report.Office) { throw "JSON report is missing expected fields" }
           Write-Host ("Check produced valid JSON. Office entries checked: {0}; Preview hooks: {1}; Sidebar: {2}" -f @($report.Office).Count, @($report.PreviewHooks).Count, @($report.Sidebar).Count)
           exit 0
+      - name: Build portable launcher and run DryRun
+        shell: powershell
+        run: |
+          .\build-launcher.ps1
+          & .\dist\WpsUnhijack.exe --dry-run
+          if ($LASTEXITCODE -ne 0) { throw "Launcher --dry-run failed with exit code $LASTEXITCODE" }
