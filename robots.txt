@@ -1,0 +1,19 @@
+# Optional crawler opt-out file for your own self-hosted mirrors/websites.
+# Note: placing robots.txt inside a GitHub repository does NOT control GitHub's robots.txt.
+# It is provided here so downstream users who mirror this project on their own domain can copy it.
+# License opt-out (Section 2 of LICENSE) applies regardless of robots.txt.
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /

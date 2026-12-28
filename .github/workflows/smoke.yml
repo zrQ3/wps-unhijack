@@ -1,0 +1,21 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run module smoke test (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\tests\SmokeTest.ps1
+      - name: Run read-only check (JSON mode)
+        shell: powershell
+        run: |
+          .\Check-WpsHijack.ps1 -Json | Out-File -Encoding utf8 check-report.json
+          Write-Host "Report size: $((Get-Item check-report.json).Length) bytes"
